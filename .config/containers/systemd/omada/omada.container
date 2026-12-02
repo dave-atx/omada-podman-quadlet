@@ -5,7 +5,7 @@ Requires=caddy-proxy.service mongodb.service
 After=caddy-proxy.service mongodb.service
 
 [Container]
-Image=docker.io/mbentley/omada-controller:6.0
+Image=docker.io/mbentley/omada-controller:6-openj9
 AutoUpdate=registry
 ContainerName=omada
 #Environment=ROOTLESS=true
@@ -30,6 +30,9 @@ Environment=SHOW_MONGODB_LOGS=false
 Environment=SSL_CERT_NAME=tls.crt
 Environment=SSL_KEY_NAME=tls.key
 Environment=TZ=America/Los_Angeles
+# OpenJ9 with a smaller heap and idle-time GC uses ~1GB vs ~1.6GB on OpenJDK
+Environment=JAVA_MAX_HEAP_SIZE=768m
+Environment="OPENJ9_JAVA_OPTIONS=-Xtune:virtualized -XX:+IdleTuningGcOnIdle"
 Volume=omada-data:/opt/tplink/EAPController/data
 Volume=omada-logs:/opt/tplink/EAPController/logs
 Volume=omada-cert:/cert

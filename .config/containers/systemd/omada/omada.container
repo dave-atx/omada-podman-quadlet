@@ -30,8 +30,9 @@ Environment=SHOW_MONGODB_LOGS=false
 Environment=SSL_CERT_NAME=tls.crt
 Environment=SSL_KEY_NAME=tls.key
 Environment=TZ=America/Los_Angeles
-# OpenJ9 with a smaller heap and idle-time GC uses ~1GB vs ~1.6GB on OpenJDK
-Environment=JAVA_MAX_HEAP_SIZE=768m
+# OpenJ9 with idle-time GC uses less memory than OpenJDK. Omada 6.4 runs out
+# of heap during startup with 768m
+Environment=JAVA_MAX_HEAP_SIZE=1024m
 Environment="OPENJ9_JAVA_OPTIONS=-Xtune:virtualized -XX:+IdleTuningGcOnIdle"
 Volume=omada-data:/opt/tplink/EAPController/data
 Volume=omada-logs:/opt/tplink/EAPController/logs

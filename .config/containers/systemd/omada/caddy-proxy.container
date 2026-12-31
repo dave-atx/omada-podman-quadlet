@@ -12,6 +12,7 @@ PublishPort=80:80
 PublishPort=443:443
 
 Label="caddy.acme_dns=cloudflare {env.CLOUDFLARE_API_TOKEN}"
+Label="caddy.key_type=p384"
 
 # Mount Podman socket for docker-proxy plugin
 Volume=%t/podman/podman.sock:/var/run/docker.sock:z
@@ -19,6 +20,10 @@ Volume=%t/podman/podman.sock:/var/run/docker.sock:z
 # Mount Caddy data directory for persistence
 Volume=caddy-data:/data
 Volume=caddy-config:/config
+
+# Store certs and config on the mounted volumes (the image does not set these)
+Environment=XDG_DATA_HOME=/data
+Environment=XDG_CONFIG_HOME=/config
 
 # Environment file
 Environment=CADDY_DOCKER_NO_SCOPE=true

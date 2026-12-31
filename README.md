@@ -13,25 +13,41 @@ web server and [sftpgo][5] for pushing backups from the controller
 to an S3 compatible storage backend.
 
 The Cloudflare ACME DNS API plugin is used for automatic
-LetsEncrypt SSL cert generation.
+LetsEncrypt SSL cert generation. Certs use P-384 keys (set by the
+`caddy.key_type` label in `caddy-proxy.container`) and are stored in
+the `caddy-data` volume, so they survive container updates. If you
+change the key type later, existing certs keep their old keys until
+they renew.
 
 ## Installation
 Contents of this repository are intended to live inside
-`.config` in your home directory. You'll need to configure
-the `caddy.env` file in [`.config/containers/systemd/omada/`][6]
-for your `cloudflare` keys.
+`.config` in your home directory. Copy [`caddy.env.example`][6] to
+`~/.config/containers/systemd/caddy.env` (one level above the
+`omada` directory), `chmod 600` it, and fill in your `cloudflare`
+keys.
 
-You'll also need the configure A, AAAA, or CNAME DNS records pointing
+Replace the `your-domain-here.example.com` hostnames in the `caddy`
+labels of `omada.container` and `sftpgo.container` with your own.
+
+You'll also need to configure A, AAAA, or CNAME DNS records pointing
 to your server to access the Omada and sftpgo web interfaces.
 
-To enable and start services at login:
-
-    systemctl --user start omada.service
-
-If you make changes to any of the service files after
-enabling, you need to reload the `systemd` daemon:
+Load the service files and start Omada, along with the services it
+requires:
 
     systemctl --user daemon-reload
+    systemctl --user start omada.service
+
+Services start automatically when you log in. To start them at boot
+without logging in:
+
+    loginctl enable-linger
+
+If you change any of the service files, reload the `systemd` daemon
+and restart the affected service:
+
+    systemctl --user daemon-reload
+    systemctl --user restart <service>
 
 Useful command for troubleshooting changes to the service
 files:
@@ -64,7 +80,7 @@ The relay logs each payload it receives (`podman logs brrr-relay`).
 [1]: https://www.redhat.com/en/blog/multi-container-application-podman-quadlet
 [2]: https://github.com/mbentley/docker-omada-controller
 [5]: https://hub.docker.com/r/drakkan/sftpgo
-[6]: https://github.com/dave-atx/docker-omada-compose/blob/main/.config/containers/systemd/omada/caddy.env.example
+[6]: .config/containers/systemd/omada/caddy.env.example
 [7]: https://github.com/lucaslorentz/caddy-docker-proxy
 [8]: https://brrr.now
 [9]: .config/omada-brrr-relay/relay.py
